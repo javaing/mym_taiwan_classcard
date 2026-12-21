@@ -232,6 +232,13 @@ class ClassCardController extends Controller
 
     }
 
+    public function buyCardPassTomorrow() {
+      if (Auth::check()) {
+        return view('classcardpass-tomorrow')->with('pass', Tools::getTomorrowBuyCardPassword());
+      }
+      return redirect('login');
+    }
+
     /**
      * LINE Pay 收款成功導向：不驗證購卡密碼，依 orderId 完成開卡並導向課卡頁。
      *

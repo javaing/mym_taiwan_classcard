@@ -36,6 +36,7 @@ Route::get('buyNewCard', 'ClassCardController@buyNewCardView')->name('buy.newcar
 Route::get('classcard/buy-for-user', 'ClassCardController@buyForUserView')->name('buy.forUser');
 Route::post('classcard/buy-for-user', 'ClassCardController@buyForUser')->name('buy.forUserPost');
 Route::get('classcard/buycardpass', 'ClassCardController@buyCardPass');
+Route::get('classcard/buycardpass/tomorrow', 'ClassCardController@buyCardPassTomorrow');
 // LINE Pay 收款成功導向（不驗證購卡密碼，依 orderId 完成開卡）
 Route::get('classcard/linepay/confirm', 'ClassCardController@linePayConfirm')->name('classcard.linepay.confirm');
 

@@ -9,6 +9,24 @@ class DBHelperTaichung
 {
     public static $collection = 'ActivityCheckin';
 
+    /**
+     * 取得指定上課日期（Y-m-d）適用的活動與價格。
+     */
+    public static function getActivities($businessDate)
+    {
+        return array_map(function ($activity) use ($businessDate) {
+            $changes = $activity['amount_changes'] ?? [];
+            ksort($changes);
+            foreach ($changes as $effectiveDate => $amount) {
+                if ($businessDate >= $effectiveDate) {
+                    $activity['amount'] = $amount;
+                }
+            }
+
+            return $activity;
+        }, config('taichung.activities'));
+    }
+
     public static function getTodayRecord($userId, $activityType, $businessDate)
     {
         return DB::collection(self::$collection)
@@ -121,7 +139,7 @@ class DBHelperTaichung
      */
     public static function staffPrepaidAndCheckin($userId, $activityType, $businessDate)
     {
-        $activities = config('taichung.activities');
+        $activities = self::getActivities($businessDate);
         if (!is_string($activityType) || !isset($activities[$activityType])) {
             return 'invalid';
         }

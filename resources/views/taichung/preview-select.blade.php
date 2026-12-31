@@ -3,13 +3,16 @@
 @section('title', '台中活動試作－下拉選單版')
 
 @section('activity-control')
+@php
+    $previewActivities = \App\Helpers\DBHelperTaichung::getActivities(\Carbon\Carbon::now('Asia/Taipei')->format('Y-m-d'));
+@endphp
     <div class="preview-card">
         <img class="activity-icon" src="/images/onlineclass/point_unuse.png" alt="">
 
         <label for="activitySelect" class="activity-name" style="margin-bottom: 14px;">請選擇活動</label>
         <select id="activitySelect" class="activity-select">
-            <option value="體位法" data-price="300">體位法 300 元</option>
-            <option value="梵唱" data-price="100">梵唱 100 元</option>
+            <option value="體位法" data-price="{{ $previewActivities['asana']['amount'] }}">體位法 {{ $previewActivities['asana']['amount'] }} 元</option>
+            <option value="梵唱" data-price="{{ $previewActivities['chanting']['amount'] }}">梵唱 {{ $previewActivities['chanting']['amount'] }} 元</option>
         </select>
 
         <button id="confirmButton" class="confirm-button" type="button">確定</button>

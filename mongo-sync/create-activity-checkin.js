@@ -12,6 +12,8 @@ const { MongoClient } = require('mongodb');
 
 const ATLAS_URI = process.env.ATLAS_URI;
 const COLLECTION = 'ActivityCheckin';
+// 調價生效日（依 BusinessDate），須與 config/taichung.php 一致
+const PRICE_CHANGE_DATE = '2027-01-01';
 const isDryRun = !process.argv.includes('--run');
 
 if (!ATLAS_URI) {
@@ -60,11 +62,25 @@ function buildValidator() {
             ActivityType: 'asana',
             ActivityName: '體位法',
             Amount: 300,
+            BusinessDate: { $lt: PRICE_CHANGE_DATE },
+          },
+          {
+            ActivityType: 'asana',
+            ActivityName: '體位法',
+            Amount: 400,
+            BusinessDate: { $gte: PRICE_CHANGE_DATE },
           },
           {
             ActivityType: 'chanting',
             ActivityName: '梵唱',
             Amount: 100,
+            BusinessDate: { $lt: PRICE_CHANGE_DATE },
+          },
+          {
+            ActivityType: 'chanting',
+            ActivityName: '梵唱',
+            Amount: 200,
+            BusinessDate: { $gte: PRICE_CHANGE_DATE },
           },
         ],
       },

@@ -20,7 +20,7 @@ class TaichungActivityController extends Controller
 
         $today = Carbon::now('Asia/Taipei');
         $businessDate = $today->format('Y-m-d');
-        $allActivities = config('taichung.activities');
+        $allActivities = DBHelperTaichung::getActivities($businessDate);
         $purchasedTypes = DBHelperTaichung::getTodayActivityTypes($userId, $businessDate);
         $checkedTypes = DBHelperTaichung::getTodayCheckedActivityTypes($userId, $businessDate);
 
@@ -51,7 +51,8 @@ class TaichungActivityController extends Controller
         }
 
         $activityType = $request->input('activityType');
-        $activities = config('taichung.activities');
+        $businessDate = Carbon::now('Asia/Taipei')->format('Y-m-d');
+        $activities = DBHelperTaichung::getActivities($businessDate);
         if (!is_string($activityType) || !array_key_exists($activityType, $activities)) {
             return redirect()
                 ->route('taichung.activities')
@@ -72,7 +73,6 @@ class TaichungActivityController extends Controller
                 ->with('warning', '今日密碼不正確，請洽工作人員。');
         }
 
-        $businessDate = Carbon::now('Asia/Taipei')->format('Y-m-d');
         $activity = $activities[$activityType];
         $record = DBHelperTaichung::getTodayRecord($userId, $activityType, $businessDate);
 
@@ -170,12 +170,12 @@ class TaichungActivityController extends Controller
             return redirect()->route('taichung.login');
         }
 
-        $activities = config('taichung.activities');
+        $businessDate = Carbon::now('Asia/Taipei')->format('Y-m-d');
+        $activities = DBHelperTaichung::getActivities($businessDate);
         if (!array_key_exists($activityType, $activities)) {
             abort(404);
         }
 
-        $businessDate = Carbon::now('Asia/Taipei')->format('Y-m-d');
         $activity = $activities[$activityType];
         $fromPurchase = $request->input('from') === 'purchase';
 

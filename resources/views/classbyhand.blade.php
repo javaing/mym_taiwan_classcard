@@ -13,7 +13,7 @@
     $users = collect(DBHelper::getUsers())->sortBy(function ($user) {
         return ($user['UserName'] ?? '') !== '' ? $user['UserName'] : ($user['NickName'] ?? '');
     });
-    $taichungActivities = config('taichung.activities');
+    $taichungActivities = \App\Helpers\DBHelperTaichung::getActivities($todayYmd);
     Illuminate\Support\Facades\Log::info('$arrIn=' . $arrIn);
 }}
 @endphp
@@ -70,7 +70,12 @@
             <select class="form-control" name="activityType" required style="margin-top: 8px;">
                 <option value="">請選活動</option>
                 @foreach ($taichungActivities as $activityType => $activity)
-                <option value="{{ $activityType }}">
+                <option
+                    value="{{ $activityType }}"
+                    data-label="{{ $activity['label'] }}"
+                    data-amount="{{ config('taichung.activities.' . $activityType . '.amount') }}"
+                    data-changes="{{ json_encode((object) ($activity['amount_changes'] ?? [])) }}"
+                >
                     {{ $activity['label'] }} {{ number_format($activity['amount']) }} 元
                 </option>
                 @endforeach
@@ -88,6 +93,25 @@
         autoclose: true,
         endDate: '+0d'
     });
+
+    // 台中活動價格依補登日期顯示（實際入帳金額由後端依日期決定）
+    var taichungForm = $('select[name="activityType"]').closest('form');
+    var taichungDate = taichungForm.find('input[name="registedate"]');
+    function refreshTaichungAmounts() {
+        taichungForm.find('option[data-label]').each(function() {
+            var option = $(this);
+            var amount = option.data('amount');
+            var changes = option.data('changes');
+            Object.keys(changes).sort().forEach(function(effectiveDate) {
+                if (taichungDate.val() >= effectiveDate) {
+                    amount = changes[effectiveDate];
+                }
+            });
+            option.text(option.data('label') + ' ' + Number(amount).toLocaleString() + ' 元');
+        });
+    }
+    taichungDate.on('change changeDate', refreshTaichungAmounts);
+    refreshTaichungAmounts();
 </script>
 
 <div id="myTabContent" class="tab-content">

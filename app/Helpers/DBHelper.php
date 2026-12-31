@@ -400,6 +400,7 @@ class DBHelper
 
 
       $locationMap = DBHelper::getLocationMap();
+      DBHelper::preloadUserNames();
 
       $totlaRecord = [];
       foreach ($purchase as $each) {
@@ -557,9 +558,37 @@ class DBHelper
         return  DB::collection('UserInfo')->where('UserID', $userId)->first();
     }
 
+    //UserID => 使用者資料，由 preloadUserNames() 載入；PHP-FPM 每次請求都會重置
+    private static $userNameMap = null;
+
+    /**
+     * 報表用：一次載入所有使用者姓名，之後同一請求內的 getUserName() 不再逐筆查詢。
+     */
+    public static function preloadUserNames()
+    {
+        if (self::$userNameMap !== null) return;
+
+        $users = DB::collection('UserInfo')
+            ->select('UserID', 'UserName', 'NickName')
+            ->get();
+        $map = [];
+        foreach ($users as $user) {
+            $id = $user['UserID'] ?? null;
+            //UserID 重複時取第一筆，與 first() 一致
+            if (is_string($id) && !isset($map[$id])) {
+                $map[$id] = $user;
+            }
+        }
+        self::$userNameMap = $map;
+    }
+
     public static function getUserName($userId)
     {
-        $user = DB::collection('UserInfo')->where('UserID', $userId)->first();
+        if (self::$userNameMap !== null && is_string($userId)) {
+            $user = self::$userNameMap[$userId] ?? null;
+        } else {
+            $user = DB::collection('UserInfo')->where('UserID', $userId)->first();
+        }
         if($user==null)
             return "無此使用者";
         if ($user['UserName'] != '')

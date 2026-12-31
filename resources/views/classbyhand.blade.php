@@ -8,6 +8,7 @@
 {{
     $today = DBHelper::today();
     $todayYmd = \Carbon\Carbon::now('Asia/Taipei')->format('Y-m-d');
+    DBHelper::preloadUserNames();
     $arrIn = DBHelper::getLiveCards();
     $users = collect(DBHelper::getUsers())->sortBy(function ($user) {
         return ($user['UserName'] ?? '') !== '' ? $user['UserName'] : ($user['NickName'] ?? '');

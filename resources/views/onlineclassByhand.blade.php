@@ -9,6 +9,7 @@ use App\Helpers\DBHelper as DBHelper;
 use App\Helpers\DBHelperOnline as DBHelperOnline;
 {{
     $today = DBHelper::today();
+    DBHelper::preloadUserNames();
     $liveCards = DBHelperOnline::getLiveCards();
 }}
 @endphp

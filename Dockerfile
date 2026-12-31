@@ -9,11 +9,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libssl-dev pkg-config \
     && rm -rf /var/lib/apt/lists/*
 
-# PHP 擴展：gd、mongodb（PECL 最新版僅支援 PHP 8.1+，7.4 需指定 1.16.x）
+# PHP 擴展：gd、opcache、mongodb（PECL 最新版僅支援 PHP 8.1+，7.4 需指定 1.16.x）
 RUN docker-php-ext-configure gd --with-freetype --with-jpeg \
-    && docker-php-ext-install -j$(nproc) gd zip \
+    && docker-php-ext-install -j$(nproc) gd zip opcache \
     && pecl install mongodb-1.16.2 \
     && docker-php-ext-enable mongodb
+
+# OPcache：快取編譯後的 PHP，避免每次請求重新編譯整個框架
+COPY docker/opcache.ini /usr/local/etc/php/conf.d/zz-opcache.ini
 
 # Composer
 RUN curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer

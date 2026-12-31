@@ -9,6 +9,7 @@ use App\Helpers\DBHelperOnline as DBHelperOnline;
 use App\Helpers\DBHelperTaichung as DBHelperTaichung;
 use App\Helpers\Tools as Tools;
 {{
+        DBHelper::preloadUserNames();
         $arrIn = DBHelper::getBalanceIn($start, $end);
         //Illuminate\Support\Facades\Log::info('$arrIn=' . $arrIn);
         $arrIn2 = DBHelperOnline::getBalanceIn($start, $end);

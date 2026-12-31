@@ -9,6 +9,7 @@ use App\Helpers\DBHelper as DBHelper;
 use App\Helpers\DBHelperOnline as DBHelperOnline;
 {{
     $today = DBHelper::today();
+    DBHelper::preloadUserNames();
     $oncardUsers = DBHelperOnline::getUsersNoOnlineCard();
     $boughtList = DBHelperOnline::getOnlineCardList();
     //Illuminate\Support\Facades\Log::info('$oncardUsers=' . $oncardUsers);

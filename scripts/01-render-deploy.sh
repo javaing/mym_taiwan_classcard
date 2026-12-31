@@ -25,4 +25,8 @@ php artisan storage:link 2>/dev/null || true
 # 使用 MongoDB，無需 migrate；若日後有 SQL 再取消註解
 # php artisan migrate --force
 
+# 台中活動金額規則同步至 MongoDB validator；失敗不影響網站啟動
+echo "Updating Taichung price validator..."
+php scripts/update-taichung-validator.php || echo "WARNING: Taichung price validator update failed"
+
 echo "Render deploy script done."
